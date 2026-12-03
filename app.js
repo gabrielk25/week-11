@@ -4,14 +4,23 @@
   const CART_KEY = "ns_cart_v1";
   const ORDERS_KEY = "ns_orders_v1";
 
-  // Data Produk Kuku
-    const rawProdukKuku = [
-    { nama: "Swan Lake Edition", kategori: "Luxury Series", deskripsi: "Desain kuku elegan dan anggun berkilau.", harga: "Rp 85.000", bentuk: "Almond", badge: "Unggulan", badgeTipe: "gold", gambar: "kuku/20710.jpg" },
-    { nama: "Colorful Pop Art", kategori: "Artistic Series", deskripsi: "Desain pop art penuh warna cerah.", harga: "Rp 75.000", bentuk: "Coffin", badge: "Baru", badgeTipe: "gold", gambar: "kuku/20711.jpg" },
-    { nama: "Cosmic Star Galaxy", kategori: "Fantasy Series", deskripsi: "Motif galaksi bertabur bintang kosmik.", harga: "Rp 78.000", bentuk: "Almond", badge: "Terlaris", badgeTipe: "", gambar: "kuku/20716.jpg" },
-    { nama: "Soft Ivory Classic", kategori: "Minimalis", deskripsi: "Tampilan bersih warna gading lembut.", harga: "Rp 55.000", bentuk: "Oval", badge: "", badgeTipe: "", gambar: "kuku/20707.jpg" },
-    { nama: "Silk Pearl Finish", kategori: "Glam Series", deskripsi: "Efek kilau mutiara sutra yang mewah.", harga: "Rp 68.000", bentuk: "Almond", badge: "", badgeTipe: "", gambar: "kuku/20708.jpg" },
-    { nama: "Coquette Ribbon Bow", kategori: "Luxury Series", deskripsi: "Desain bergaya coquette dengan aksen pita.", harga: "Rp 78.000", bentuk: "Almond", badge: "Terlaris", badgeTipe: "", gambar: "kuku/20709.jpg" }
+  // Data Lengkap Seluruh Produk Kuku Kamu (Semua Foto dari Folder kuku/)
+  const rawProdukKuku = [
+    { nama: "Swan Lake Edition", kategori: "Luxury Series", deskripsi: "Desain kuku elegan dan anggun berkilau.", harga: "Rp 85.000", bentuk: "Almond", badge: "Unggulan", badgeTipe: "gold", gambar: "kuku/Swan_Lake_fake_nails_set_199d1821.jpg" },
+    { nama: "Colorful Pop Art", kategori: "Artistic Series", deskripsi: "Desain pop art penuh warna cerah.", harga: "Rp 75.000", bentuk: "Coffin", badge: "Baru", badgeTipe: "gold", gambar: "kuku/Colorful_pop_art_fake_nails_78669720.jpg" },
+    { nama: "Cosmic Star Galaxy", kategori: "Fantasy Series", deskripsi: "Motif galaksi bertabur bintang kosmik.", harga: "Rp 78.000", bentuk: "Almond", badge: "Terlaris", badgeTipe: "", gambar: "kuku/Cosmic_star_false_nails_set_d43e1803.jpg" },
+    { nama: "Cyberpunk Neon Grid", kategori: "Futuristic", deskripsi: "Gaya cyberpunk modern dengan aksen garis.", harga: "Rp 82.000", bentuk: "Stiletto", badge: "Baru", badgeTipe: "gold", gambar: "kuku/Cyberpunk_fake_nail_set_arranged_5f8aaea8.jpg" },
+    { nama: "Soft Ivory Classic", kategori: "Minimalis", deskripsi: "Tampilan bersih warna gading lembut.", harga: "Rp 55.000", bentuk: "Oval", badge: "", badgeTipe: "", gambar: "kuku/Fake_nails_arranged_on_background_f6d56919.jpg" },
+    { nama: "Silk Pearl Finish", kategori: "Glam Series", deskripsi: "Efek kilau mutiara sutra yang mewah.", harga: "Rp 68.000", bentuk: "Almond", badge: "", badgeTipe: "", gambar: "kuku/Fake_nails_catalog_photo_ef719f4c.jpg" },
+    { nama: "Frozen Ice Crystal", kategori: "Fantasy Series", deskripsi: "Nuansa biru es dingin dengan kristal.", harga: "Rp 79.000", bentuk: "Coffin", badge: "Baru", badgeTipe: "gold", gambar: "kuku/Fake_nails_frozen_design_set_d3a969c8.jpg" },
+    { nama: "Coquette Ribbon Bow", kategori: "Luxury Series", deskripsi: "Desain bergaya coquette dengan aksen pita.", harga: "Rp 78.000", bentuk: "Almond", badge: "Terlaris", badgeTipe: "", gambar: "kuku/Nail_art_display_with_bow_af28a22b.jpg" },
+    { nama: "Gold Marble Luxury", kategori: "Luxury Series", deskripsi: "Set kuku bermotif marmer mewah.", harga: "Rp 79.000", bentuk: "Almond", badge: "Terlaris", badgeTipe: "", gambar: "kuku/Gold_marble_false_nails_set_c94f5cff.jpg" },
+    // Foto-foto tambahan dari folder kuku/
+    { nama: "Rose Quartz Shimmer", kategori: "Glam Series", deskripsi: "Sentuhan warna rose quartz dengan glitter halus.", harga: "Rp 76.000", bentuk: "Almond", badge: "", badgeTipe: "", gambar: "kuku/20707.jpg" },
+    { nama: "Midnight Velvet", kategori: "Luxury Series", deskripsi: "Nuansa malam yang dalam dan mewah.", harga: "Rp 80.000", bentuk: "Coffin", badge: "", badgeTipe: "", gambar: "kuku/20708.jpg" },
+    { nama: "Sweet Pastel Ribbon", kategori: "Minimalis", deskripsi: "Warna pastel manis untuk tampilan sehari-hari.", harga: "Rp 72.000", bentuk: "Oval", badge: "", badgeTipe: "", gambar: "kuku/20709.jpg" },
+    { nama: "Crystal Sparkle", kategori: "Fantasy Series", deskripsi: "Kilau kristal memikat di setiap sudut.", harga: "Rp 84.000", bentuk: "Stiletto", badge: "Baru", badgeTipe: "gold", gambar: "kuku/20711.jpg" },
+    { nama: "Aurora Boreal", kategori: "Artistic Series", deskripsi: "Gradasi warna aurora yang mempesona.", harga: "Rp 88.000", bentuk: "Almond", badge: "Unggulan", badgeTipe: "gold", gambar: "kuku/20716.jpg" }
   ];
 
   function slugify(str) {
