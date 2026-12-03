@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keranjang &amp; Wishlist — Nails Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <div id="site-topbar"></div>
+
+  <header class="subpage-hero" style="background:var(--bg-soft); color:var(--text-main); border-bottom:1px solid var(--border);">
+    <div class="hero-eyebrow" style="color:var(--accent-strong); justify-content:center; margin-bottom:4px;"><i class="fa-solid fa-bookmark"></i> Simpan &amp; Pilih Item</div>
+    <h1>Keranjang Belanja</h1>
+    <p style="color:var(--text-muted);">Centang produk yang ingin dibayar sekarang. Produk yang tidak dicentang tetap tersimpan aman di keranjang untuk nanti.</p>
+  </header>
+
+  <main class="page-main"><div class="container">
+    <div id="cart-root"></div>
+  </div></main>
+
+  <footer>
+    <p><strong>Nails Studio</strong> — Katalog Resmi Kuku Palsu</p>
+    <p><i class="fa-brands fa-instagram"></i> @nailsstudio.id &bull; <i class="fa-regular fa-clock"></i> Senin – Sabtu, 09.00 – 17.00 WIB</p>
+  </footer>
+
+  <script src="app.js?v=4"></script>
+  <script>
+    (function () {
+      const store = window.NSStore;
+      store.renderTopbar("cart");
+      const root = document.getElementById("cart-root");
+
+      function renderCart() {
+        const cart = store.getCart();
+        if (cart.length === 0) {
+          root.innerHTML =
+            '<div class="panel empty-state">' +
+            '  <i class="fa-solid fa-cart-shopping" style="font-size:2.4rem; color:var(--text-muted); margin-bottom:12px;"></i>' +
+            '  <h3>Keranjang belanja masih kosong</h3>' +
+            '  <p>Simpan koleksi kuku palsu favorit Anda di sini dan pilih kapan saja untuk di-checkout.</p>' +
+            '  <a href="index.html" class="btn btn-primary"><i class="fa-solid fa-arrow-left"></i> Jelajahi Katalog</a>' +
+            '</div>';
+          return;
+        }
+
+        const selectedItems = store.getSelectedCart();
+        const allSelected = selectedItems.length === cart.length;
+        const totals = store.getCartTotals(15000);
+
+        const itemsHtml = cart.map(function (item) {
+          const checked = store.isItemSelected(item);
+          const itemSubtotal = item.hargaNum * item.qty;
+          return (
+            '<div class="cart-item-selectable ' + (checked ? "is-selected" : "is-saved") + '" data-id="' + store.escapeHtml(item.id) + '">' +
+            '  <input type="checkbox" class="cart-checkbox item-select-cb" data-id="' + store.escapeHtml(item.id) + '" ' + (checked ? "checked" : "") + ' aria-label="Pilih ' + store.escapeHtml(item.nama) + '">' +
+            '  <img class="cart-thumb" src="' + store.escapeHtml(item.gambar) + '" alt="' + store.escapeHtml(item.nama) + '" style="cursor:pointer;" data-open-product="' + store.escapeHtml(item.id) + '">' +
+            '  <div class="cart-item-info">' +
+            '    <h3>' + store.escapeHtml(item.nama) + '</h3>' +
+            '    <div class="cart-item-meta">Bentuk: ' + store.escapeHtml(item.bentuk || "-") + '</div>' +
+            '    <div class="cart-item-unit-price">' + store.formatRupiah(item.hargaNum) + ' ' + store.escapeHtml(item.satuan) + '</div>' +
+            (!checked ? '<div class="saved-pill"><i class="fa-regular fa-bookmark"></i> Disimpan untuk nanti</div>' : '') +
+            '  </div>' +
+            '  <div class="cart-item-actions">' +
+            '    <div class="qty-control">' +
+            '      <button type="button" class="qty-btn btn-dec" data-id="' + store.escapeHtml(item.id) + '">&minus;</button>' +
+            '      <input type="number" class="qty-input" min="1" max="99" value="' + item.qty + '" data-id="' + store.escapeHtml(item.id) + '">' +
+            '      <button type="button" class="qty-btn btn-inc" data-id="' + store.escapeHtml(item.id) + '">+</button>' +
+            '    </div>' +
+            '    <div class="cart-item-subtotal">' + store.formatRupiah(itemSubtotal) + '</div>' +
+            '    <button type="button" class="btn btn-danger-outline btn-sm btn-remove" data-id="' + store.escapeHtml(item.id) + '"><i class="fa-regular fa-trash-can"></i> Hapus</button>' +
+            '  </div>' +
+            '</div>'
+          );
+        }).join("");
+
+        const checkoutBtnHtml = selectedItems.length > 0
+          ? '<a href="checkout.html" class="btn btn-rose btn-block">Checkout Item Terpilih (' + totals.selectedCount + ') <i class="fa-solid fa-arrow-right"></i></a>'
+          : '<button type="button" class="btn btn-outline btn-block" disabled style="opacity:0.6; cursor:not-allowed;">Centang minimal 1 produk untuk checkout</button>';
+
+        root.innerHTML =
+          '<div class="two-col">' +
+          '  <section>' +
+          '    <div class="cart-select-bar">' +
+          '      <label class="cart-checkbox-wrap"><input type="checkbox" class="cart-checkbox" id="select-all-cb" ' + (allSelected ? "checked" : "") + '> Pilih Semua (' + cart.length + ' jenis)</label>' +
+          '      <button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-cart"><i class="fa-regular fa-trash-can"></i> Kosongkan</button>' +
+          '    </div>' +
+          '    <div>' + itemsHtml + '</div>' +
+          '  </section>' +
+          '  <aside class="panel" style="position:sticky; top:88px;">' +
+          '    <div class="panel-title"><span><i class="fa-solid fa-receipt"></i> Ringkasan Pilihan</span></div>' +
+          '    <div class="summary-row"><span>Dipilih untuk Checkout</span><strong>' + totals.selectedCount + ' set</strong></div>' +
+          '    <div class="summary-row"><span>Disimpan di Keranjang</span><strong>' + (cart.length - selectedItems.length) + ' jenis</strong></div>' +
+          '    <hr class="summary-divider">' +
+          '    <div class="summary-row"><span>Subtotal Pilihan</span><strong>' + store.formatRupiah(totals.subtotal) + '</strong></div>' +
+          '    <div class="summary-row"><span>Estimasi Ongkos Kirim</span><strong>' + (selectedItems.length > 0 ? store.formatRupiah(totals.ongkir) : "Rp 0") + '</strong></div>' +
+          '    <hr class="summary-divider">' +
+          '    <div class="summary-total"><span>Total Bayar</span><span>' + store.formatRupiah(totals.grandTotal) + '</span></div>' +
+          '    ' + checkoutBtnHtml +
+          '    <a href="index.html" class="btn btn-outline btn-block" style="margin-top:10px;"><i class="fa-solid fa-plus"></i> Tambah Set Lainnya</a>' +
+          '  </aside>' +
+          '</div>';
+      }
+
+      root.addEventListener("change", function (e) {
+        if (e.target.id === "select-all-cb") {
+          store.toggleAllCartSelect(e.target.checked);
+          renderCart();
+          return;
+        }
+        const cb = e.target.closest(".item-select-cb");
+        if (cb) {
+          store.toggleCartItemSelect(cb.getAttribute("data-id"), cb.checked);
+          renderCart();
+          return;
+        }
+        const input = e.target.closest(".qty-input");
+        if (input) {
+          const val = parseInt(input.value, 10);
+          store.updateCartQty(input.getAttribute("data-id"), isNaN(val) || val < 1 ? 1 : val);
+          renderCart();
+        }
+      });
+
+      root.addEventListener("click", function (e) {
+        const openEl = e.target.closest("[data-open-product]");
+        if (openEl) {
+          store.openProductModal(openEl.getAttribute("data-open-product"));
+          return;
+        }
+        const decBtn = e.target.closest(".btn-dec");
+        if (decBtn) {
+          const id = decBtn.getAttribute("data-id");
+          const item = store.getCart().find(function (c) { return c.id === id; });
+          if (item) {
+            if (item.qty <= 1) store.removeFromCart(id);
+            else store.updateCartQty(id, item.qty - 1);
+            renderCart();
+          }
+          return;
+        }
+        const incBtn = e.target.closest(".btn-inc");
+        if (incBtn) {
+          const id = incBtn.getAttribute("data-id");
+          const item = store.getCart().find(function (c) { return c.id === id; });
+          if (item) {
+            store.updateCartQty(id, item.qty + 1);
+            renderCart();
+          }
+          return;
+        }
+        const removeBtn = e.target.closest(".btn-remove");
+        if (removeBtn) {
+          store.removeFromCart(removeBtn.getAttribute("data-id"));
+          renderCart();
+          return;
+        }
+        if (e.target.closest("#btn-clear-cart")) {
+          store.clearCart();
+          renderCart();
+        }
+      });
+
+      store.onRealtimeUpdate(renderCart);
+      renderCart();
+    })();
+  </script>
+</body>
+</html>

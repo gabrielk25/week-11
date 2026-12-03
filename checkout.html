@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Pesanan — Nails Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <div id="site-topbar"></div>
+
+  <header class="subpage-hero">
+    <div class="hero-eyebrow" style="justify-content:center; margin-bottom:4px;"><i class="fa-solid fa-lock"></i> Pengiriman &amp; Konfirmasi</div>
+    <h1>Checkout Pesanan</h1>
+    <p>Lengkapi alamat pengiriman untuk item yang Anda pilih. Item keranjang lainnya tetap tersimpan.</p>
+    <div class="checkout-stepper">
+      <span class="step-chip"><i class="fa-solid fa-check"></i> 1. Pilih di Keranjang</span>
+      <span class="step-chip active"><i class="fa-solid fa-truck-fast"></i> 2. Data Pengiriman</span>
+      <span class="step-chip"><i class="fa-solid fa-qrcode"></i> 3. Bayar QRIS</span>
+    </div>
+  </header>
+
+  <main class="page-main"><div class="container">
+    <div id="checkout-root"></div>
+  </div></main>
+
+  <footer>
+    <p><strong>Nails Studio</strong> — Katalog Resmi Kuku Palsu</p>
+    <p><i class="fa-brands fa-instagram"></i> @nailsstudio.id &bull; <i class="fa-regular fa-clock"></i> Senin – Sabtu, 09.00 – 17.00 WIB</p>
+  </footer>
+
+  <script src="app.js?v=4"></script>
+  <script>
+    (function () {
+      const store = window.NSStore;
+      store.renderTopbar("cart");
+      const root = document.getElementById("checkout-root");
+      let shippingMethod = "courier";
+      let appliedVoucher = "";
+
+      function renderCheckout() {
+        const selectedCart = store.getSelectedCart();
+        if (selectedCart.length === 0) {
+          root.innerHTML =
+            '<div class="panel empty-state">' +
+            '  <h3>Belum ada item yang dipilih untuk checkout</h3>' +
+            '  <p>Silakan centang minimal satu produk di halaman keranjang terlebih dahulu.</p>' +
+            '  <a href="cart.html" class="btn btn-primary"><i class="fa-solid fa-cart-shopping"></i> Kembali ke Keranjang</a>' +
+            '</div>';
+          return;
+        }
+
+        const ongkir = shippingMethod === "pickup" ? 0 : 15000;
+        const totals = store.getCartTotals(ongkir, appliedVoucher);
+
+        const summaryItemsHtml = selectedCart.map(function (item) {
+          return (
+            '<div class="summary-row" style="align-items:flex-start; gap:12px;">' +
+            '  <span>' + store.escapeHtml(item.nama) + ' <small style="color:var(--text-muted);">&times;' + item.qty + '</small></span>' +
+            '  <strong style="white-space:nowrap;">' + store.formatRupiah(item.hargaNum * item.qty) + '</strong>' +
+            '</div>'
+          );
+        }).join("");
+
+        root.innerHTML =
+          '<form id="checkout-form" class="two-col">' +
+          '  <section class="panel">' +
+          '    <div class="checkout-panel-dark-head">' +
+          '      <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent);">Informasi Penerima</div>' +
+          '      <div class="serif" style="font-size:1.35rem; font-weight:700;">Alamat &amp; Metode Pengiriman</div>' +
+          '    </div>' +
+          '    <div class="form-row">' +
+          '      <div class="form-group"><label for="nama">Nama Lengkap *</label><input type="text" id="nama" class="form-control" placeholder="Contoh: Nadia Putri" required></div>' +
+          '      <div class="form-group"><label for="telepon">No. WhatsApp / Telepon *</label><input type="tel" id="telepon" class="form-control" placeholder="0812-xxxx-xxxx" required></div>' +
+          '    </div>' +
+          '    <div class="form-row">' +
+          '      <div class="form-group"><label for="kota">Kota / Kabupaten *</label><input type="text" id="kota" class="form-control" placeholder="Contoh: Surabaya" required></div>' +
+          '      <div class="form-group"><label for="shipping">Metode Pengiriman</label>' +
+          '        <select id="shipping" class="form-control">' +
+          '          <option value="courier" ' + (shippingMethod === "courier" ? "selected" : "") + '>Kurir Reguler (Rp 15.000)</option>' +
+          '          <option value="pickup" ' + (shippingMethod === "pickup" ? "selected" : "") + '>Ambil di Studio (Gratis)</option>' +
+          '        </select>' +
+          '      </div>' +
+          '    </div>' +
+          '    <div class="form-group"><label for="alamat">Alamat Lengkap *</label><textarea id="alamat" rows="3" class="form-control" placeholder="Nama jalan, nomor rumah, RT/RW, kode pos" required></textarea></div>' +
+          '    <div class="form-group"><label for="catatan">Catatan Tambahan / Ukuran Kuku (Opsional)</label><input type="text" id="catatan" class="form-control" placeholder="Contoh: Ukuran S / M atau tambah lem cadangan"></div>' +
+          '    <div class="panel-title" style="margin-top:22px;"><span><i class="fa-solid fa-qrcode"></i> Metode Pembayaran &amp; Voucher</span></div>' +
+          '    <div class="payment-option">' +
+          '      <div>' +
+          '        <div style="font-weight:700; font-size:0.94rem;">QRIS (Pembayaran Instan)</div>' +
+          '        <div style="font-size:0.8rem; color:var(--text-muted);">Bayar mudah dengan konfirmasi instan di halaman pembayaran.</div>' +
+          '      </div>' +
+          '      <span class="status-badge status-paid"><i class="fa-solid fa-check"></i> Aktif</span>' +
+          '    </div>' +
+          '    <div class="voucher-box">' +
+          '      <label for="voucher-input" style="font-size:0.82rem; font-weight:700;"><i class="fa-solid fa-ticket"></i> Punya Kode Promo / Voucher? (Opsional)</label>' +
+          '      <div class="voucher-row">' +
+          '        <input type="text" id="voucher-input" class="form-control" placeholder="Masukkan kode (cth: NAILS10, HEMAT15K)" value="' + store.escapeHtml(appliedVoucher) + '">' +
+          '        <button type="button" class="btn btn-primary" id="btn-apply-voucher" style="white-space:nowrap;">Pakai</button>' +
+          '      </div>' +
+          '      <div class="voucher-msg" id="voucher-msg" style="color:var(--text-muted);">Kosongkan saja jika tidak memiliki voucher.</div>' +
+          '    </div>' +
+          '  </section>' +
+          '  <aside class="panel" style="border-top:4px solid var(--bg-dark);">' +
+          '    <div class="panel-title"><span>Ringkasan Pesanan (' + totals.selectedCount + ' set)</span></div>' +
+          '    ' + summaryItemsHtml +
+          '    <hr class="summary-divider">' +
+          '    <div class="summary-row"><span>Subtotal</span><strong>' + store.formatRupiah(totals.subtotal) + '</strong></div>' +
+          '    <div class="summary-row" id="co-voucher-row" style="' + (totals.voucherDiscount > 0 ? "" : "display:none;") + ' color:var(--success);"><span>Diskon Voucher (<span id="co-voucher-code">' + store.escapeHtml(totals.voucherCode) + '</span>)</span><strong id="co-voucher-val" style="color:var(--success);">-' + store.formatRupiah(totals.voucherDiscount) + '</strong></div>' +
+          '    <div class="summary-row"><span>Ongkos Kirim</span><strong id="co-ongkir">' + (totals.ongkir === 0 ? "Gratis" : store.formatRupiah(totals.ongkir)) + '</strong></div>' +
+          '    <hr class="summary-divider">' +
+          '    <div class="summary-total"><span>Grand Total</span><span id="co-grandtotal">' + store.formatRupiah(totals.grandTotal) + '</span></div>' +
+          '    <button type="submit" class="btn btn-rose btn-block">Buat Pesanan &amp; Bayar QRIS <i class="fa-solid fa-arrow-right"></i></button>' +
+          '    <a href="cart.html" class="btn btn-outline btn-block" style="margin-top:10px;"><i class="fa-solid fa-arrow-left"></i> Ubah Pilihan Keranjang</a>' +
+          '  </aside>' +
+          '</form>';
+
+        function refreshTotals() {
+          const t = store.getCartTotals(shippingMethod === "pickup" ? 0 : 15000, appliedVoucher);
+          document.getElementById("co-ongkir").textContent = t.ongkir === 0 ? "Gratis" : store.formatRupiah(t.ongkir);
+          document.getElementById("co-grandtotal").textContent = store.formatRupiah(t.grandTotal);
+          const vRow = document.getElementById("co-voucher-row");
+          if (t.voucherDiscount > 0) {
+            vRow.style.display = "flex";
+            document.getElementById("co-voucher-code").textContent = t.voucherCode;
+            document.getElementById("co-voucher-val").textContent = "-" + store.formatRupiah(t.voucherDiscount);
+          } else {
+            vRow.style.display = "none";
+          }
+        }
+
+        document.getElementById("shipping").addEventListener("change", function (e) {
+          shippingMethod = e.target.value;
+          refreshTotals();
+        });
+
+        document.getElementById("btn-apply-voucher").addEventListener("click", function () {
+          const code = document.getElementById("voucher-input").value.trim();
+          const msgEl = document.getElementById("voucher-msg");
+          if (!code) {
+            appliedVoucher = "";
+            msgEl.style.color = "var(--text-muted)";
+            msgEl.textContent = "Kosongkan saja jika tidak memiliki voucher.";
+            refreshTotals();
+            return;
+          }
+          const tSub = store.getCartTotals(0).subtotal;
+          const res = store.validateVoucher(code, tSub);
+          if (res.valid) {
+            appliedVoucher = res.code;
+            msgEl.style.color = "var(--success)";
+            msgEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Voucher <strong>' + store.escapeHtml(res.code) + '</strong> diterapkan (' + store.escapeHtml(res.label) + ' &bull; Hemat ' + store.formatRupiah(res.discount) + ')';
+            store.showToast("Voucher " + res.code + " berhasil dipakai!");
+          } else {
+            appliedVoucher = "";
+            msgEl.style.color = "var(--danger)";
+            msgEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Kode voucher tidak valid. Coba: NAILS10, HEMAT15K, atau CANTIK20.';
+          }
+          refreshTotals();
+        });
+
+        document.getElementById("checkout-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          const customer = {
+            nama: document.getElementById("nama").value.trim(),
+            telepon: document.getElementById("telepon").value.trim(),
+            kota: document.getElementById("kota").value.trim(),
+            alamat: document.getElementById("alamat").value.trim(),
+            catatan: document.getElementById("catatan").value.trim()
+          };
+          const order = store.createOrder(customer, shippingMethod, appliedVoucher);
+          if (order) {
+            window.location.href = "payment.html?order=" + encodeURIComponent(order.id);
+          }
+        });
+      }
+      renderCheckout();
+    })();
+  </script>
+</body>
+</html>
